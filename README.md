@@ -1,164 +1,123 @@
-# DocForge — Autonomous AI Document Generator
+# DocForge — An Autonomous AI Agent & Document Generator
 
-An autonomous AI agent built with **FastAPI** and **Google Gemini** that accepts natural language requests, forges its own multi-step execution plan, and produces polished Microsoft Word (`.docx`) documents.
+DocForge is a state-of-the-art, autonomous AI agent built with **FastAPI**, **Google Gemini**, and **python-docx**. It accepts natural language requests, dynamically formulates its own multi-step execution plans, researches each topic, writes comprehensive content section-by-section, and generates professional, styled Microsoft Word (`.docx`) documents — all rendered in a premium, glassmorphic dark-mode web dashboard.
 
-## Architecture
+---
+
+## 🌟 Key Benefits of DocForge
+
+- **True Autonomy**: Instead of running a static script, DocForge decomposes any prompt into a dynamic sequence of sub-tasks. It handles strategic proposals, compliance reports, meeting summaries, and technical specifications with ease.
+- **Robust Local Mock Mode**: No API key? No problem. The project detects the absence of a `GEMINI_API_KEY` and falls back to a deterministic **Mock Mode**, permitting full testing of both complex scenarios without charging credits or failing.
+- **Polished Professional Typography**: Documents aren't just raw text. They contain styled title pages, clean headers/footers with dynamic page numbers, custom margins, colored heading accents, bullet-point parsers, and custom tables.
+- **Premium Real-Time UI**: Features an immersive dark-mode web dashboard utilizing an animated background mesh, a visual timeline tracking execution steps, a console logbook displaying live server operations, and a one-click fetch-blob download helper.
+- **Bypass Browser Redirects**: Bypasses traditional anchor downloads that get shadowed by static routes. Downloads are triggered asynchronously via programmatic Blobs for maximum stability.
+
+---
+
+## 🛠 Tech Stack
+
+- **Backend Framework**: [FastAPI](https://fastapi.tiolo.org/) (Asynchronous ASGI application)
+- **AI Orchestration**: Google Gemini API (`gemini-2.0-flash`) via `google-generativeai` SDK
+- **Document Engineering**: `python-docx` (with custom XML namespace overrides for advanced styling)
+- **Frontend Dashboard**: Vanilla HTML5, CSS3 Custom Properties (with animated SVG and GPU-accelerated Keyframe Meshes), and asynchronous JavaScript (fetch, Blob API)
+- **Server**: Uvicorn (ASGI server)
+- **Validation**: Pydantic v2
+- **Environment Management**: python-dotenv
+
+---
+
+## 📁 Project Folder Structure
 
 ```
-POST /agent {"request": "..."}
-        │
-        ▼
-┌──────────────────┐
-│  Request Validator│  ← Pydantic validation (10–5000 chars)
-└────────┬─────────┘
-         ▼
-┌──────────────────┐
-│  Planner (LLM)   │  ← Gemini decomposes request into tasks
-└────────┬─────────┘
-         ▼
-┌──────────────────┐
-│  Executor Engine  │  ← Sequential task execution with retry
-│  ┌─────────────┐ │
-│  │ Tool Router  │ │  ← Dispatches to: research, generate,
-│  └─────────────┘ │     review, create_document
-└────────┬─────────┘
-         ▼
-┌──────────────────┐
-│  Doc Generator   │  ← python-docx with professional styling
-└────────┬─────────┘
-         ▼
-   JSON Response + .docx download
+DocForge/
+│
+├── main.py                 # FastAPI Web Server, App Initialization, and API routes
+├── requirements.txt        # Production Python dependencies
+├── .gitignore              # Git patterns to exclude env secrets, build caches, and outputs
+├── .env.example            # Configuration template for Gemini API key
+├── Python ai Engineer.pdf  # Design specification reference
+│
+├── agent/                  # AI Orchestration Module
+│   ├── __init__.py         # Module entrypoint
+│   ├── planner.py          # Decomposes requests into plans (Real Gemini / Mock branches)
+│   ├── executor.py         # Handles task execution order, logging, and retry routines
+│   ├── models.py           # Pydantic Schemas for Agent Requests & API Responses
+│   └── tools.py            # Specialised tools: research_topic, generate_content, review_content
+│
+├── document/               # Document Generation Module
+│   ├── __init__.py         # Module entrypoint
+│   └── generator.py        # Assembles structured paragraphs, tables, titles, headers, and styles
+│
+├── static/                 # Web Interface (Frontend)
+│   └── index.html          # DocForge premium glassmorphic dark-mode dashboard
+│
+└── output/                 # Destination folder for all forged Word documents
 ```
 
-## Setup
+---
 
-### 1. Install Dependencies
+## 🚀 How to Run DocForge
 
+### 1. Clone & Set Up Environment
+
+Initialize the directory:
+```bash
+git clone https://github.com/Sandilyamishraabhishek/DocForge.git
+cd DocForge
+```
+
+### 2. Install Dependencies
+
+Ensure you have Python 3.10+ installed. Install the requirements:
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Configure API Key
+### 3. Setup Secrets (Optional)
 
-Create a `.env` file from the example:
-
+Create a `.env` file in the root folder:
 ```bash
 cp .env.example .env
 ```
-
-Edit `.env` and add your **Google Gemini API key** (free tier):
-
+Inside `.env`, populate your Gemini key:
+```ini
+GEMINI_API_KEY=your_actual_gemini_api_key
 ```
-GEMINI_API_KEY=your_api_key_here
-```
+*Note: If `GEMINI_API_KEY` is left empty or as placeholder, DocForge will automatically run in **Mock Mode**, enabling you to test the application's flow instantly.*
 
-Get a free API key at: https://aistudio.google.com/apikey
+### 4. Launch the Server
 
-### 3. Run the Server
-
+Run the main script to start the server:
 ```bash
 python main.py
 ```
-
-Or with uvicorn directly:
-
+Or run directly via Uvicorn:
 ```bash
 uvicorn main:app --reload --port 8000
 ```
 
-The API will be available at `http://localhost:8000`.
-API docs at `http://localhost:8000/docs`.
+### 5. Access the Web Dashboard
 
-## API Endpoints
+Open your browser and navigate to:
+**[http://localhost:8000](http://localhost:8000)** (which redirects to `/ui/index.html`).
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `POST` | `/agent` | Submit a request → get a task plan + Word document |
-| `GET` | `/download/{filename}` | Download a generated `.docx` file |
-| `GET` | `/health` | Health check |
+---
 
-### POST /agent
+## 🔌 API Documentation
 
-**Request:**
-```json
-{
-  "request": "Create a project proposal for developing a mobile app for a local restaurant."
-}
-```
+DocForge exposes interactive API documentation out-of-the-box. Access it at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
 
-**Response:**
-```json
-{
-  "request": "...",
-  "assumptions": ["Assumed a mid-size restaurant...", "..."],
-  "tasks": [
-    {"id": 1, "description": "Research mobile app requirements...", "tool": "research_topic", "status": "completed", "result": "..."},
-    {"id": 2, "description": "Generate executive summary...", "tool": "generate_content", "status": "completed", "result": "..."},
-    ...
-  ],
-  "execution_log": [...],
-  "document_filename": "agent_output_20250703_120000_a1b2c3.docx",
-  "download_url": "/download/agent_output_20250703_120000_a1b2c3.docx",
-  "summary": "Agent completed 6/6 tasks. Document generated: ..."
-}
-```
+### Primary Endpoint: `POST /agent`
 
-## Test Inputs
-
-### Test 1 — Standard Business Request
-
-```bash
-curl -X POST http://localhost:8000/agent \
-  -H "Content-Type: application/json" \
-  -d '{"request": "Create a project proposal for developing a mobile app for a local restaurant that wants online ordering and delivery tracking."}'
-```
-
-### Test 2 — Complex / Ambiguous Request
-
-```bash
-curl -X POST http://localhost:8000/agent \
-  -H "Content-Type: application/json" \
-  -d '{"request": "We had a Q3 product planning meeting. The team discussed launching in EU markets, but legal flagged GDPR concerns. Engineering wants to delay for performance testing. Marketing insists on a September launch. Summarize this and create a document with recommendations."}'
-```
-
-## Engineering Improvement: Multi-Step Planning + Tool Calling
-
-### What
-The agent autonomously decomposes any request into a structured, ordered task list. Each task is dispatched to a specialised tool (research, generate, review, create_document) via a registry pattern.
-
-### Why I Chose This
-Multi-step planning is the hallmark of a truly autonomous agent. Rather than following a hardcoded workflow, the agent dynamically decides *what* needs to be done and *in what order*. Combined with tool calling, this creates a flexible, extensible system.
-
-### How It Improves the Agent
-- **Handles diverse requests** — proposals, meeting minutes, SOPs, reports — without code changes
-- **Transparent reasoning** — the task list is returned in the response, making the agent's planning visible
-- **Extensibility** — new tools can be added via the `@register_tool` decorator
-- **Resilience** — retry logic handles transient LLM failures gracefully
-
-## Project Structure
-
-```
-├── main.py                 # FastAPI app & endpoints
-├── agent/
-│   ├── __init__.py
-│   ├── models.py           # Pydantic schemas
-│   ├── planner.py          # LLM-based task planner
-│   ├── executor.py         # Task execution engine
-│   └── tools.py            # Tool registry & implementations
-├── document/
-│   ├── __init__.py
-│   └── generator.py        # Word document generator
-├── output/                 # Generated .docx files
-├── requirements.txt
-├── .env.example
-└── README.md
-```
-
-## Technologies
-
-- **Python 3.11+**
-- **FastAPI** — async web framework
-- **Google Gemini** (gemini-2.0-flash) — LLM for planning & content generation
-- **python-docx** — Word document generation
-- **Pydantic v2** — data validation
-- **Uvicorn** — ASGI server
+- **URL**: `/agent`
+- **Method**: `POST`
+- **Headers**: `Content-Type: application/json`
+- **Request Body**:
+  ```json
+  {
+    "request": "Create a detailed project proposal for a mobile restaurant ordering application."
+  }
+  ```
+- **Response**: Returns a detailed log of all formulated assumptions, execution logs, steps completed, and the dynamic download URL for the generated file.
