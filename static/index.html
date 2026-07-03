@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocForge — An Autonomous AI Agent</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #020c12;
+            --card-bg: rgba(4, 22, 34, 0.82);
+            --border-color: rgba(0, 230, 200, 0.10);
+            --text-primary: #e8f4f8;
+            --text-secondary: #7baab8;
+
+            /* Core brand gradient: electric cyan → teal → deep ocean */
+            --primary-grad: linear-gradient(135deg, #00e5c8 0%, #00b4d8 50%, #0077a8 100%);
+            /* Accent: molten amber for CTAs and highlights */
+            --accent-grad: linear-gradient(135deg, #f59e0b 0%, #ff6b35 100%);
+            --accent-glow: rgba(0, 229, 200, 0.18);
+
+            --success: #00e5a0;
+            --warning: #f59e0b;
+            --error: #ff4d6d;
+            --info: #00b4d8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        /* Animated aurora mesh background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse 60% 50% at 15% 10%, rgba(0, 180, 216, 0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 60% at 85% 90%, rgba(0, 229, 200, 0.14) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 50% 50%, rgba(0, 119, 168, 0.08) 0%, transparent 70%),
+                #020c12;
+            animation: auroraShift 14s ease-in-out infinite alternate;
+        }
+
+        @keyframes auroraShift {
+            0%   { filter: hue-rotate(0deg) brightness(1); }
+            50%  { filter: hue-rotate(18deg) brightness(1.08); }
+            100% { filter: hue-rotate(-12deg) brightness(0.96); }
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: clamp(2.2rem, 5vw, 3.4rem);
+            font-weight: 900;
+            font-family: 'Syne', 'Inter', sans-serif;
+            background: var(--primary-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        header h1 span.subtitle-line {
+            display: block;
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            background: var(--accent-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 8px 40px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(0, 229, 200, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .glass-card:hover {
+            box-shadow: 0 12px 48px 0 rgba(0, 180, 216, 0.12), inset 0 1px 0 rgba(0, 229, 200, 0.12);
+            border-color: rgba(0, 229, 200, 0.18);
+        }
+
+        /* Input Form styling */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: rgba(0, 229, 200, 0.5);
+            background: rgba(0, 229, 200, 0.03);
+            box-shadow: 0 0 0 3px rgba(0, 229, 200, 0.08), 0 0 20px rgba(0, 180, 216, 0.15);
+        }
+
+        /* Test Scenario Buttons */
+        .scenarios {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .scenario-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .scenario-btn:hover {
+            background: rgba(0, 229, 200, 0.08);
+            color: #00e5c8;
+            border-color: rgba(0, 229, 200, 0.35);
+            box-shadow: 0 0 12px rgba(0, 229, 200, 0.12);
+        }
+
+        .submit-btn {
+            margin-top: 15px;
+            align-self: flex-start;
+            background: var(--accent-grad);
+            color: #0a0a0a;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 800;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 24px rgba(245, 158, 11, 0.45);
+            letter-spacing: 0.01em;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(255, 107, 53, 0.55);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .submit-btn:disabled {
+            background: #4b5563;
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Results Display Layout */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .results-grid.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media(min-width: 768px) {
+            .results-grid {
+                grid-template-columns: 3fr 2fr;
+            }
+        }
+
+        /* Stepper & Tasks Timeline styling */
+        .timeline-card {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex-grow: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .assumptions-box {
+            background: rgba(0, 229, 200, 0.04);
+            border-left: 3px solid #00e5c8;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .assumptions-box h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #00e5c8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .assumptions-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .assumptions-list li {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .assumptions-list li::before {
+            content: '›';
+            color: #00e5c8;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Stepper Nodes */
+        .stepper {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-left: 24px;
+        }
+
+        .stepper::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background: var(--border-color);
+            z-index: 1;
+        }
+
+        .step-item {
+            position: relative;
+            padding-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .step-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .step-indicator {
+            position: absolute;
+            left: -24px;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #1f2937;
+            border: 2px solid var(--text-secondary);
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .step-indicator.completed {
+            background: var(--success);
+            border-color: var(--success);
+            box-shadow: 0 0 12px rgba(0, 229, 160, 0.6);
+        }
+
+        .step-indicator.in_progress {
+            background: var(--warning);
+            border-color: var(--warning);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+            animation: pulse-glow 1.5s infinite alternate;
+        }
+
+        .step-indicator.failed {
+            background: var(--error);
+            border-color: var(--error);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+        }
+
+        .step-indicator.pending {
+            background: #1f2937;
+            border-color: var(--text-secondary);
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .step-tool {
+            font-size: 0.75rem;
+            background: rgba(0, 229, 200, 0.08);
+            border: 1px solid rgba(0, 229, 200, 0.15);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            color: #00e5c8;
+        }
+
+        .step-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .step-result {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            margin-top: 6px;
+            white-space: pre-wrap;
+            font-family: 'JetBrains Mono', monospace;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 14px rgba(245, 158, 11, 0.7); }
+        }
+
+        /* Console Logs Window */
+        .logs-window {
+            background: #05070c;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            height: 250px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .log-entry {
+            display: flex;
+            gap: 10px;
+        }
+
+        .log-time {
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .log-step {
+            color: #00e5c8;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .log-msg {
+            color: #c8e6f0;
+        }
+
+        .log-status-info { color: #00b4d8; }
+        .log-status-in_progress { color: #f59e0b; }
+        .log-status-completed { color: #00e5a0; }
+        .log-status-failed { color: #ff4d6d; }
+
+        /* Document Download Card */
+        .download-card {
+            background: linear-gradient(135deg, rgba(0, 229, 200, 0.07) 0%, rgba(0, 180, 216, 0.10) 100%);
+            border: 1px dashed rgba(0, 229, 200, 0.35);
+            border-radius: 14px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 15px;
+            margin-top: 20px;
+            box-shadow: 0 0 40px rgba(0, 229, 200, 0.06) inset;
+        }
+
+        .dl-icon {
+            width: 52px;
+            height: 52px;
+            color: #00e5c8;
+            filter: drop-shadow(0 0 10px rgba(0, 229, 200, 0.5));
+        }
+
+        .dl-btn {
+            background: var(--primary-grad);
+            color: #020c12;
+            border: none;
+            padding: 12px 28px;
+            font-weight: 800;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 229, 200, 0.35);
+            letter-spacing: 0.01em;
+        }
+
+        .dl-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 8px 30px rgba(0, 180, 216, 0.55);
+        }
+
+        /* Loading Spinner */
+        .loading-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin: 40px 0;
+        }
+
+        .spinner {
+            width: 52px;
+            height: 52px;
+            border: 3px solid rgba(0, 229, 200, 0.12);
+            border-top-color: #00e5c8;
+            border-right-color: #00b4d8;
+            border-radius: 50%;
+            animation: spin 0.9s infinite linear;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        /* Badge strip under header */
+        .badge-strip {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 99px;
+            border: 1px solid rgba(0, 229, 200, 0.25);
+            color: #00e5c8;
+            background: rgba(0, 229, 200, 0.07);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>DocForge<span class="subtitle-line">An Autonomous AI Agent</span></h1>
+            <p>Decomposes your request into a plan, researches each topic, writes every section, and forges a polished Word document — all on its own.</p>
+            <div class="badge-strip">
+                <span class="badge">FastAPI Backend</span>
+                <span class="badge">Gemini AI</span>
+                <span class="badge">Multi-Step Planner</span>
+                <span class="badge">.docx Output</span>
+                <span class="badge">Mock Mode</span>
+            </div>
+        </header>
+
+        <main class="glass-card">
+            <div class="form-group">
+                <label class="form-label" for="request">What document should the AI Agent build?</label>
+                <textarea id="request" placeholder="Describe the document you need (e.g. A business proposal, meeting summary, project plan, design spec...)"></textarea>
+                
+                <div class="scenarios">
+                    <button type="button" class="scenario-btn" onclick="fillScenario('restaurant')">
+                        Scenario 1: Restaurant Mobile App Proposal
+                    </button>
+                    <button type="button" class="scenario-btn" onclick="fillScenario('gdpr')">
+                        Scenario 2: GDPR Planning Meeting Summary
+                    </button>
+                </div>
+
+                <button type="button" id="submitBtn" class="submit-btn" onclick="submitRequest()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                    Start Autonomous Build
+                </button>
+            </div>
+        </main>
+
+        <div id="loading" class="loading-container">
+            <div class="spinner"></div>
+            <div class="loading-text" id="loadingText">Agent is planning tasks...</div>
+        </div>
+
+        <section id="results" class="results-grid">
+            <div class="timeline-card glass-card">
+                <h3 class="section-title">Execution Pipeline</h3>
+                
+                <div id="assumptionsContainer" class="assumptions-box" style="display: none;">
+                    <h4>Agent Assumptions</h4>
+                    <ul id="assumptionsList" class="assumptions-list"></ul>
+                </div>
+
+                <div id="stepper" class="stepper"></div>
+            </div>
+
+            <div class="glass-card" style="display: flex; flex-direction: column; gap: 20px;">
+                <h3 class="section-title">Agent Logs</h3>
+                <div id="logs" class="logs-window"></div>
+                
+                <div id="downloadContainer" style="display: none;">
+                    <div class="download-card">
+                        <svg class="dl-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path>
+                        </svg>
+                        <div>
+                            <h4 id="dlTitle" style="font-weight: 700; margin-bottom: 4px;">Document Ready</h4>
+                            <p id="dlDesc" style="font-size: 0.85rem; color: var(--text-secondary);"></p>
+                        </div>
+                        <button id="dlBtn" class="dl-btn" onclick="downloadDoc()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Download Word Document
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const SCENARIOS = {
+            restaurant: "Create a project proposal for developing a mobile app for a local restaurant that wants online ordering and delivery tracking.",
+            gdpr: "We had a Q3 product planning meeting. The team discussed launching in EU markets, but legal flagged GDPR concerns. Engineering wants to delay for performance testing. Marketing insists on a September launch. Summarize this and create a document with recommendations."
+        };
+
+        function fillScenario(key) {
+            document.getElementById("request").value = SCENARIOS[key];
+        }
+
+        let currentDownloadUrl = null;
+        let currentFilename = 'document.docx';
+
+        async function downloadDoc() {
+            if (!currentDownloadUrl) return;
+            const btn = document.getElementById('dlBtn');
+            const origText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'Downloading...';
+            try {
+                const resp = await fetch(currentDownloadUrl);
+                if (!resp.ok) throw new Error('Server returned ' + resp.status);
+                const blob = await resp.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = currentFilename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                alert('Download failed: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = origText;
+            }
+        }
+
+        async function submitRequest() {
+            const requestText = document.getElementById("request").value.trim();
+            if (!requestText || requestText.length < 10) {
+                alert("Please enter a request of at least 10 characters.");
+                return;
+            }
+
+            // Reset UI
+            document.getElementById("results").classList.remove("visible");
+            document.getElementById("loading").style.display = "flex";
+            document.getElementById("submitBtn").disabled = true;
+            document.getElementById("assumptionsContainer").style.display = "none";
+            document.getElementById("downloadContainer").style.display = "none";
+            
+            const stepper = document.getElementById("stepper");
+            stepper.innerHTML = "";
+            const logsWindow = document.getElementById("logs");
+            logsWindow.innerHTML = "";
+
+            const loadingTexts = [
+                "Agent is planning tasks...",
+                "Running task decomposed plan...",
+                "Drafting structured business proposal content...",
+                "Reviewing content layout...",
+                "Assembling Word (.docx) formatting layout..."
+            ];
+            
+            let loadIdx = 0;
+            const loadInterval = setInterval(() => {
+                loadIdx = (loadIdx + 1) % loadingTexts.length;
+                document.getElementById("loadingText").innerText = loadingTexts[loadIdx];
+            }, 3000);
+
+            try {
+                const response = await fetch("/agent", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ request: requestText })
+                });
+
+                clearInterval(loadInterval);
+                document.getElementById("loading").style.display = "none";
+                document.getElementById("submitBtn").disabled = false;
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    alert("Error running agent: " + (err.detail || response.statusText));
+                    return;
+                }
+
+                const result = await response.json();
+                renderResults(result);
+
+            } catch (e) {
+                clearInterval(loadInterval);
+                document.getElementById("loading").style.display = "none";
+                document.getElementById("submitBtn").disabled = false;
+                alert("Network error occurred: " + e.message);
+            }
+        }
+
+        function renderResults(data) {
+            // Render Assumptions
+            const assumptionsContainer = document.getElementById("assumptionsContainer");
+            const assumptionsList = document.getElementById("assumptionsList");
+            assumptionsList.innerHTML = "";
+            
+            if (data.assumptions && data.assumptions.length > 0) {
+                data.assumptions.forEach(ass => {
+                    const li = document.createElement("li");
+                    li.innerText = ass;
+                    assumptionsList.appendChild(li);
+                });
+                assumptionsContainer.style.display = "block";
+            } else {
+                assumptionsContainer.style.display = "none";
+            }
+
+            // Render Stepper Tasks
+            const stepper = document.getElementById("stepper");
+            stepper.innerHTML = "";
+
+            data.tasks.forEach(task => {
+                const item = document.createElement("div");
+                item.className = "step-item";
+
+                const ind = document.createElement("div");
+                ind.className = `step-indicator ${task.status}`;
+                item.appendChild(ind);
+
+                const title = document.createElement("div");
+                title.className = "step-title";
+                title.innerHTML = `<span>Task ${task.id}: ${task.description}</span><span class="step-tool">${task.tool}</span>`;
+                item.appendChild(title);
+
+                const desc = document.createElement("div");
+                desc.className = "step-desc";
+                desc.innerText = `Status: ${task.status.toUpperCase()} | Retries: ${task.retries}`;
+                item.appendChild(desc);
+
+                if (task.result) {
+                    const res = document.createElement("div");
+                    res.className = "step-result";
+                    res.innerText = task.result;
+                    item.appendChild(res);
+                }
+
+                stepper.appendChild(item);
+            });
+
+            // Render Logs
+            const logsWindow = document.getElementById("logs");
+            logsWindow.innerHTML = "";
+
+            data.execution_log.forEach(log => {
+                const entry = document.createElement("div");
+                entry.className = "log-entry";
+
+                const time = document.createElement("span");
+                time.className = "log-time";
+                time.innerText = new Date(log.timestamp).toLocaleTimeString();
+                entry.appendChild(time);
+
+                const step = document.createElement("span");
+                step.className = "log-step";
+                step.innerText = log.step;
+                entry.appendChild(step);
+
+                const msg = document.createElement("span");
+                msg.className = "log-msg";
+                
+                // Format colors based on status in logs
+                let statusClass = "log-status-info";
+                if (log.status) statusClass = `log-status-${log.status}`;
+                
+                msg.innerHTML = `<span class="${statusClass}">[${log.status.toUpperCase()}]</span> ${log.message}`;
+                entry.appendChild(msg);
+
+                logsWindow.appendChild(entry);
+            });
+
+            // Render Download Card
+            if (data.document_filename && data.download_url) {
+                currentDownloadUrl = data.download_url;
+                currentFilename = data.document_filename;
+                document.getElementById('dlDesc').innerText = data.document_filename;
+                document.getElementById('downloadContainer').style.display = 'block';
+            }
+
+            // Scroll logs window to bottom
+            logsWindow.scrollTop = logsWindow.scrollHeight;
+
+            // Make results panel visible with a nice fade-in transition
+            document.getElementById("results").classList.add("visible");
+        }
+    </script>
+</body>
+</html>
